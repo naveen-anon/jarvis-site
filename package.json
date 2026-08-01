@@ -1,0 +1,15 @@
+{
+  "name": "jarvis-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jarvis AI landing page + admin updates panel on Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "kv:create": "wrangler kv namespace create JARVIS_KV",
+    "kv:create:preview": "wrangler kv namespace create JARVIS_KV --preview"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

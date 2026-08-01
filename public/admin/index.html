@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>JARVIS Admin</title>
+<style>
+:root{
+  --bg:#05080f;--panel:#0c1220;--border:#1a2744;--cyan:#00e5ff;--muted:#8b9bb8;--white:#e8f0ff;
+  --green:#3ddc97;--red:#ff6b6b;--orange:#ffb020;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
+a{color:var(--cyan);text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.top .brand{font-weight:800;letter-spacing:.1em;color:var(--cyan)}
+.wrap{max-width:900px;margin:0 auto;padding:24px 16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+h1{font-size:1.2rem;margin-bottom:6px}
+h2{font-size:1rem;margin-bottom:12px;color:var(--cyan)}
+p.sub{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+label{display:block;font-size:.78rem;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{width:100%;background:#070b14;border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--white);font:inherit}
+textarea{min-height:90px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:8px;border:1px solid transparent;cursor:pointer;font-weight:600;font-size:.9rem}
+.btn-primary{background:linear-gradient(135deg,#00e5ff,#0088ff);color:#001018}
+.btn-ghost{background:transparent;border-color:var(--border);color:var(--white)}
+.btn-danger{background:transparent;border-color:var(--red);color:var(--red)}
+.btn-sm{padding:6px 10px;font-size:.78rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.msg{margin-top:10px;font-size:.85rem}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--green)}
+.hidden{display:none !important}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.stat{background:#070b14;border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.stat .v{font-size:1.4rem;font-weight:700;color:var(--cyan)}
+.stat .l{font-size:.75rem;color:var(--muted);margin-top:4px}
+.item{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:#070b14}
+.item .meta{font-size:.75rem;color:var(--muted);margin-bottom:6px}
+.item .title{font-weight:600;margin-bottom:4px}
+.item .body{font-size:.88rem;color:var(--muted);white-space:pre-wrap}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:.85rem}
+.tab.active{border-color:var(--cyan);color:var(--cyan)}
+.stars{color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">JARVIS ADMIN</div>
+  <a href="/">← Site</a>
+</div>
+
+<div class="wrap">
+  <!-- LOGIN -->
+  <div class="card" id="loginCard">
+    <h1>Admin login</h1>
+    <p class="sub">Publish updates, read feedback, track downloads.</p>
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Admin password"/>
+    <div class="row">
+      <button class="btn btn-primary" id="btnLogin">Login</button>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dash" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h1>Dashboard</h1>
+      <button class="btn btn-ghost btn-sm" id="btnLogout">Logout</button>
+    </div>
+
+    <div class="card">
+      <h2>Stats</h2>
+      <div class="stats" id="statsBox">
+        <div class="stat"><div class="v" id="sDownloads">—</div><div class="l">Downloads</div></div>
+        <div class="stat"><div class="v" id="sFeedback">—</div><div class="l">Total feedback</div></div>
+        <div class="stat"><div class="v" id="sNamed">—</div><div class="l">With name</div></div>
+        <div class="stat"><div class="v" id="sAnon">—</div><div class="l">Anonymous</div></div>
+        <div class="stat"><div class="v" id="sContact">—</div><div class="l">With contact</div></div>
+        <div class="stat"><div class="v" id="sRating">—</div><div class="l">Avg rating</div></div>
+      </div>
+      <p class="sub" style="margin-top:12px;margin-bottom:0" id="lastDl"></p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="feedback">Feedback</button>
+      <button class="tab" data-tab="updates">Updates</button>
+    </div>
+
+    <!-- FEEDBACK TAB -->
+    <div id="tab-feedback">
+      <div class="card">
+        <h2>Feedback received</h2>
+        <p class="sub">Who submitted feedback (name / contact if they shared). “Anonymous” = no name given. We cannot know who downloaded but never left feedback without login accounts.</p>
+        <div id="fbList"><p class="sub">Loading…</p></div>
+      </div>
+    </div>
+
+    <!-- UPDATES TAB -->
+    <div id="tab-updates" class="hidden">
+      <div class="card">
+        <h2>New update</h2>
+        <label>Title</label>
+        <input id="upTitle"/>
+        <label>Tag</label>
+        <input id="upTag" placeholder="update / fix / feature" value="update"/>
+        <label>Body</label>
+        <textarea id="upBody"></textarea>
+        <div class="row">
+          <button class="btn btn-primary" id="btnPublish">Publish</button>
+          <button class="btn btn-ghost hidden" id="btnCancelEdit">Cancel edit</button>
+        </div>
+        <div class="msg" id="upMsg"></div>
+      </div>
+      <div class="card">
+        <h2>Published updates</h2>
+        <div id="upList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOKEN_KEY = "jarvis_admin_token";
+let token = localStorage.getItem(TOKEN_KEY) || "";
+let editId = null;
+
+function authHeaders() {
+  return {
+    "Content-Type": "application/json",
+    Authorization: "Bearer " + token,
+  };
+}
+
+function showDash(on) {
+  document.getElementById("loginCard").classList.toggle("hidden", on);
+  document.getElementById("dash").classList.toggle("hidden", !on);
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function stars(n) {
+  if (n == null) return "";
+  return '<span class="stars">' + "★".repeat(n) + "☆".repeat(5 - n) + "</span>";
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch("/api/admin/stats", { headers: authHeaders() });
+    if (r.status === 401) { logout(); return; }
+    const d = await r.json();
+    document.getElementById("sDownloads").textContent = d.downloads ?? 0;
+    document.getElementById("sFeedback").textContent = d.feedbackTotal ?? 0;
+    document.getElementById("sNamed").textContent = d.feedbackWithName ?? 0;
+    document.getElementById("sAnon").textContent = d.feedbackAnonymous ?? 0;
+    document.getElementById("sContact").textContent = d.feedbackWithContact ?? 0;
+    document.getElementById("sRating").textContent = d.avgRating != null ? d.avgRating : "—";
+    document.getElementById("lastDl").textContent = d.lastDownloadAt
+      ? "Last download: " + new Date(d.lastDownloadAt).toLocaleString()
+      : "No downloads tracked yet.";
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function loadFeedback() {
+  const box = document.getElementById("fbList");
+  try {
+    const r = await fetch("/api/feedback", { headers: authHeaders() });
+    if (r.status === 401) { logout(); return; }
+    const d = await r.json();
+    const list = d.feedback || [];
+    if (!list.length) {
+      box.innerHTML = '<p class="sub">No feedback yet.</p>';
+      return;
+    }
+    box.innerHTML = list.map(f => `
+      <div class="item">
+        <div class="meta">
+          ${escapeHtml(f.name || "Anonymous")}
+          ${f.contact ? " · " + escapeHtml(f.contact) : " · <em>no contact</em>"}
+          ${f.rating ? " · " + stars(f.rating) : ""}
+          · ${f.createdAt ? new Date(f.createdAt).toLocaleString() : ""}
+        </div>
+        <div class="body">${escapeHtml(f.message)}</div>
+        <div class="row">
+          <button class="btn btn-danger btn-sm" data-del-fb="${escapeHtml(f.id)}">Delete</button>
+        </div>
+      </div>
+    `).join("");
+    box.querySelectorAll("[data-del-fb]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Delete this feedback?")) return;
+        await fetch("/api/feedback/" + btn.getAttribute("data-del-fb"), {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        loadFeedback();
+        loadStats();
+      });
+    });
+  } catch (e) {
+    box.innerHTML = '<p class="msg err">Failed to load feedback</p>';
+  }
+}
+
+async function loadUpdates() {
+  const box = document.getElementById("upList");
+  try {
+    const r = await fetch("/api/updates");
+    const d = await r.json();
+    const list = d.updates || [];
+    if (!list.length) {
+      box.innerHTML = '<p class="sub">No updates.</p>';
+      return;
+    }
+    box.innerHTML = list.map(u => `
+      <div class="item">
+        <div class="meta">${escapeHtml(u.tag || "update")} · ${u.createdAt ? new Date(u.createdAt).toLocaleString() : ""}</div>
+        <div class="title">${escapeHtml(u.title)}</div>
+        <div class="body">${escapeHtml(u.body)}</div>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" data-edit="${escapeHtml(u.id)}">Edit</button>
+          <button class="btn btn-danger btn-sm" data-del-up="${escapeHtml(u.id)}">Delete</button>
+        </div>
+      </div>
+    `).join("");
+    box.querySelectorAll("[data-del-up]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("Delete update?")) return;
+        await fetch("/api/updates/" + btn.getAttribute("data-del-up"), {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        loadUpdates();
+      });
+    });
+    box.querySelectorAll("[data-edit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-edit");
+        const u = list.find(x => x.id === id);
+        if (!u) return;
+        editId = id;
+        document.getElementById("upTitle").value = u.title || "";
+        document.getElementById("upTag").value = u.tag || "update";
+        document.getElementById("upBody").value = u.body || "";
+        document.getElementById("btnCancelEdit").classList.remove("hidden");
+        document.getElementById("btnPublish").textContent = "Save changes";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  } catch (e) {
+    box.innerHTML = '<p class="msg err">Failed to load updates</p>';
+  }
+}
+
+function logout() {
+  token = "";
+  localStorage.removeItem(TOKEN_KEY);
+  showDash(false);
+}
+
+document.getElementById("btnLogin").addEventListener("click", async () => {
+  const msg = document.getElementById("loginMsg");
+  const password = document.getElementById("password").value;
+  try {
+    const r = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Login failed");
+    token = d.token;
+    localStorage.setItem(TOKEN_KEY, token);
+    showDash(true);
+    loadStats();
+    loadFeedback();
+    loadUpdates();
+  } catch (e) {
+    msg.className = "msg err";
+    msg.textContent = e.message;
+  }
+});
+
+document.getElementById("btnLogout").addEventListener("click", logout);
+
+document.getElementById("btnCancelEdit").addEventListener("click", () => {
+  editId = null;
+  document.getElementById("upTitle").value = "";
+  document.getElementById("upTag").value = "update";
+  document.getElementById("upBody").value = "";
+  document.getElementById("btnCancelEdit").classList.add("hidden");
+  document.getElementById("btnPublish").textContent = "Publish";
+});
+
+document.getElementById("btnPublish").addEventListener("click", async () => {
+  const msg = document.getElementById("upMsg");
+  const payload = {
+    title: document.getElementById("upTitle").value.trim(),
+    tag: document.getElementById("upTag").value.trim() || "update",
+    body: document.getElementById("upBody").value.trim(),
+  };
+  if (!payload.title || !payload.body) {
+    msg.className = "msg err";
+    msg.textContent = "Title and body required";
+    return;
+  }
+  try {
+    let r;
+    if (editId) {
+      r = await fetch("/api/updates/" + editId, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify(payload),
+      });
+    } else {
+      r = await fetch("/api/updates", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(payload),
+      });
+    }
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Failed");
+    msg.className = "msg ok";
+    msg.textContent = editId ? "Updated." : "Published.";
+    editId = null;
+    document.getElementById("upTitle").value = "";
+    document.getElementById("upBody").value = "";
+    document.getElementById("btnCancelEdit").classList.add("hidden");
+    document.getElementById("btnPublish").textContent = "Publish";
+    loadUpdates();
+  } catch (e) {
+    msg.className = "msg err";
+    msg.textContent = e.message;
+  }
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    const name = tab.getAttribute("data-tab");
+    document.getElementById("tab-feedback").classList.toggle("hidden", name !== "feedback");
+    document.getElementById("tab-updates").classList.toggle("hidden", name !== "updates");
+  });
+});
+
+if (token) {
+  showDash(true);
+  loadStats();
+  loadFeedback();
+  loadUpdates();
+}
+</script>
+</body>
+</html>

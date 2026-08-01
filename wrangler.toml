@@ -1,0 +1,15 @@
+name = "jarvis-site"
+main = "worker/src/index.js"
+compatibility_date = "2024-11-01"
+
+# Serves public/ (landing + /admin) as static assets
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Create with: npm run kv:create  &&  npm run kv:create:preview
+# Then paste the IDs below (do not commit real secrets).
+[[kv_namespaces]]
+binding = "JARVIS_KV"
+id = "f95339383f644d5aa47b315cdcf1bdf2"
+preview_id = "f0f72e121bd14033aa13f0d8c66202e0"

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>JARVIS AI — Offline-First Android Assistant</title>
+<meta name="description" content="Voice-controlled, privacy-focused, offline-first Android assistant with Arc Reactor HUD."/>
+<style>
+:root{
+  --bg:#05080f;--panel:#0c1220;--border:#1a2744;--cyan:#00e5ff;--cyan-dim:rgba(0,229,255,.35);
+  --muted:#8b9bb8;--white:#e8f0ff;--green:#3ddc97;--orange:#ffb020;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--white);line-height:1.5}
+a{color:var(--cyan);text-decoration:none}
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(5,8,15,.85);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nav .logo{font-weight:800;letter-spacing:.12em;color:var(--cyan)}
+.nav a{color:var(--muted);font-size:.9rem;margin-left:14px}
+.nav a:hover{color:var(--cyan)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:600;border:1px solid transparent;cursor:pointer;font-size:.95rem}
+.btn-primary{background:linear-gradient(135deg,#00e5ff,#0088ff);color:#001018}
+.btn-ghost{background:transparent;border-color:var(--border);color:var(--white)}
+.btn-ghost:hover{border-color:var(--cyan-dim)}
+.container{max-width:980px;margin:0 auto;padding:40px 20px}
+.hero{text-align:center;padding:48px 0 32px}
+.hero .eyebrow{color:var(--cyan);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:10px}
+.hero h1{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:800;margin-bottom:12px}
+.hero p{color:var(--muted);max-width:560px;margin:0 auto 24px}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stats-bar{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:28px;color:var(--muted);font-size:.85rem}
+.stats-bar strong{color:var(--cyan)}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.badge{font-size:.75rem;padding:6px 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+h2.section-title{text-align:center;font-size:1.4rem;margin-bottom:22px;letter-spacing:.06em}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 14px;text-align:center;transition:.2s}
+.card:hover{border-color:var(--cyan-dim);box-shadow:0 0 18px rgba(0,229,255,.1)}
+.card h3{color:var(--white);font-size:.92rem;margin:8px 0 4px}
+.card p{color:var(--muted);font-size:.78rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.step{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.step .n{color:var(--cyan);font-weight:700;font-size:.8rem}
+.step h3{font-size:.95rem;margin:6px 0}
+.step p{color:var(--muted);font-size:.8rem}
+.updates{display:flex;flex-direction:column;gap:12px}
+.update{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.update .tag{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:6px;background:rgba(0,229,255,.12);color:var(--cyan);margin-bottom:6px}
+.update h3{font-size:1rem;margin-bottom:4px}
+.update p{color:var(--muted);font-size:.88rem;white-space:pre-wrap}
+.update .date{color:var(--muted);font-size:.75rem;margin-top:8px}
+.feedback-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;max-width:560px;margin:0 auto}
+.feedback-box label{display:block;font-size:.8rem;color:var(--muted);margin:12px 0 4px}
+.feedback-box input,.feedback-box textarea,.feedback-box select{
+  width:100%;background:#070b14;border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--white);font:inherit
+}
+.feedback-box textarea{min-height:100px;resize:vertical}
+.feedback-box .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.feedback-box .row{grid-template-columns:1fr}}
+.msg{margin-top:12px;font-size:.85rem}
+.msg.ok{color:var(--green)}
+.msg.err{color:#ff6b6b}
+footer{border-top:1px solid var(--border);margin-top:48px;padding:24px 20px;text-align:center;color:var(--muted);font-size:.85rem}
+footer a{margin:0 8px}
+.reactor{width:120px;height:120px;margin:0 auto 20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0%,#00e5ff 25%,#0066aa 55%,#001428 80%);box-shadow:0 0 40px rgba(0,229,255,.45),inset 0 0 20px rgba(255,255,255,.3);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px rgba(0,229,255,.35)}50%{box-shadow:0 0 55px rgba(0,229,255,.65)}}
+.warn{text-align:center;color:var(--orange);font-size:.8rem;margin:12px 0}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">JARVIS</div>
+  <div>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#updates">Updates</a>
+    <a href="#feedback">Feedback</a>
+    <a href="https://github.com/naveen-anon/JarvisAI" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</nav>
+
+<section class="hero container">
+  <div class="reactor" aria-hidden="true"></div>
+  <div class="eyebrow">YOUR PERSONAL AI ASSISTANT</div>
+  <h1>JARVIS AI</h1>
+  <p>Voice-controlled. Privacy-focused. Offline-first Android assistant with Arc Reactor HUD — cloud only when you need it.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" id="btnDownload" href="https://github.com/naveen-anon/JarvisAI/releases/latest/download/app-debug.apk">↓ Download APK</a>
+    <a class="btn btn-ghost" href="https://github.com/naveen-anon/JarvisAI" target="_blank" rel="noopener">View on GitHub</a>
+  </div>
+  <div class="stats-bar">
+    <span>↓ Downloads: <strong id="statDownloads">—</strong></span>
+    <span>💬 Feedback: <strong id="statFeedback">—</strong></span>
+  </div>
+  <div class="badges">
+    <span class="badge">☁ Offline core</span>
+    <span class="badge">🛡 Privacy first</span>
+    <span class="badge">&lt;/&gt; Open source</span>
+  </div>
+</section>
+
+<section id="features" class="container">
+  <h2 class="section-title">POWERFUL FEATURES</h2>
+  <div class="card-grid">
+    <div class="card"><div>🎙</div><h3>Voice Commands</h3><p>Natural voice control</p></div>
+    <div class="card"><div>Aあ</div><h3>Hindi + English</h3><p>Hinglish supported</p></div>
+    <div class="card"><div>🧠</div><h3>Offline Brain</h3><p>Works without internet</p></div>
+    <div class="card"><div>📞</div><h3>Calls & SMS</h3><p>Hands-free messaging</p></div>
+    <div class="card"><div>💚</div><h3>WhatsApp</h3><p>Draft messages by voice or chat</p></div>
+    <div class="card"><div>🔇</div><h3>Soft-voice STT</h3><p>Better quiet speech capture</p></div>
+    <div class="card"><div>📷</div><h3>Vision / OCR</h3><p>On-device ML Kit</p></div>
+    <div class="card"><div>💬</div><h3>Text Chat</h3><p>Type when you can't speak</p></div>
+    <div class="card"><div>🔒</div><h3>App Lock</h3><p>PIN lock by voice</p></div>
+    <div class="card"><div>💻</div><h3>PC Bridge</h3><p>Same Wi-Fi commands</p></div>
+  </div>
+</section>
+
+<section id="install" class="container">
+  <h2 class="section-title">INSTALL JARVIS AI</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Download</h3><p>Get APK from GitHub Releases</p></div>
+    <div class="step"><div class="n">2</div><h3>Install</h3><p>Allow unknown sources if asked</p></div>
+    <div class="step"><div class="n">3</div><h3>Permissions</h3><p>Grant only what you need</p></div>
+    <div class="step"><div class="n">4</div><h3>Launch</h3><p>Open Jarvis & setup</p></div>
+    <div class="step"><div class="n">5</div><h3>Wake</h3><p>Tap core or say Jarvis</p></div>
+  </div>
+  <p class="warn">⚠ Download APK only from the official GitHub release page.</p>
+  <div style="text-align:center;margin-top:16px">
+    <a class="btn btn-primary" id="btnDownload2" href="https://github.com/naveen-anon/JarvisAI/releases/latest/download/app-debug.apk">↓ Download latest APK</a>
+  </div>
+</section>
+
+<section id="updates" class="container">
+  <h2 class="section-title">LATEST UPDATES</h2>
+  <div class="updates" id="updatesList"><p style="text-align:center;color:var(--muted)">Loading updates…</p></div>
+</section>
+
+<section id="feedback" class="container">
+  <h2 class="section-title">SEND FEEDBACK</h2>
+  <div class="feedback-box">
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:8px">Tell us what works, what doesn’t, or what you want next.</p>
+    <div class="row">
+      <div>
+        <label for="fbName">Name (optional)</label>
+        <input id="fbName" placeholder="Your name" maxlength="80"/>
+      </div>
+      <div>
+        <label for="fbContact">Contact (optional)</label>
+        <input id="fbContact" placeholder="Email / Telegram / phone" maxlength="120"/>
+      </div>
+    </div>
+    <label for="fbRating">Rating</label>
+    <select id="fbRating">
+      <option value="">No rating</option>
+      <option value="5">★★★★★ 5</option>
+      <option value="4">★★★★ 4</option>
+      <option value="3">★★★ 3</option>
+      <option value="2">★★ 2</option>
+      <option value="1">★ 1</option>
+    </select>
+    <label for="fbMessage">Message *</label>
+    <textarea id="fbMessage" placeholder="Your feedback…" maxlength="2000"></textarea>
+    <div style="margin-top:16px">
+      <button class="btn btn-primary" type="button" id="fbSubmit">Submit feedback</button>
+    </div>
+    <div class="msg" id="fbMsg"></div>
+  </div>
+</section>
+
+<footer>
+  <div>JARVIS AI · Offline-first Android assistant</div>
+  <div style="margin-top:8px">
+    <a href="https://github.com/naveen-anon/JarvisAI">GitHub</a>
+    <a href="/admin/">Admin</a>
+  </div>
+</footer>
+
+<script>
+const APK = "https://github.com/naveen-anon/JarvisAI/releases/latest/download/app-debug.apk";
+
+async function trackDownload() {
+  try {
+    await fetch("/api/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: "landing" }),
+    });
+  } catch (_) {}
+}
+
+function bindDownload(el) {
+  if (!el) return;
+  el.addEventListener("click", () => { trackDownload(); });
+}
+bindDownload(document.getElementById("btnDownload"));
+bindDownload(document.getElementById("btnDownload2"));
+
+async function loadStats() {
+  try {
+    const r = await fetch("/api/stats");
+    const d = await r.json();
+    document.getElementById("statDownloads").textContent = d.downloads ?? 0;
+    document.getElementById("statFeedback").textContent = d.feedbackCount ?? 0;
+  } catch (_) {
+    document.getElementById("statDownloads").textContent = "—";
+    document.getElementById("statFeedback").textContent = "—";
+  }
+}
+
+async function loadUpdates() {
+  const box = document.getElementById("updatesList");
+  try {
+    const r = await fetch("/api/updates");
+    const d = await r.json();
+    const list = d.updates || [];
+    if (!list.length) {
+      box.innerHTML = '<p style="text-align:center;color:var(--muted)">No updates yet.</p>';
+      return;
+    }
+    box.innerHTML = list.map(u => `
+      <article class="update">
+        <span class="tag">${escapeHtml(u.tag || "update")}</span>
+        <h3>${escapeHtml(u.title)}</h3>
+        <p>${escapeHtml(u.body)}</p>
+        <div class="date">${u.createdAt ? new Date(u.createdAt).toLocaleString() : ""}</div>
+      </article>
+    `).join("");
+  } catch (e) {
+    box.innerHTML = '<p style="text-align:center;color:var(--muted)">Could not load updates.</p>';
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+document.getElementById("fbSubmit").addEventListener("click", async () => {
+  const msgEl = document.getElementById("fbMsg");
+  const message = document.getElementById("fbMessage").value.trim();
+  if (message.length < 3) {
+    msgEl.className = "msg err";
+    msgEl.textContent = "Please write a short message.";
+    return;
+  }
+  const payload = {
+    name: document.getElementById("fbName").value.trim(),
+    contact: document.getElementById("fbContact").value.trim(),
+    rating: document.getElementById("fbRating").value || null,
+    message,
+  };
+  try {
+    const r = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Failed");
+    msgEl.className = "msg ok";
+    msgEl.textContent = "Thanks! Feedback submitted.";
+    document.getElementById("fbMessage").value = "";
+    loadStats();
+  } catch (e) {
+    msgEl.className = "msg err";
+    msgEl.textContent = e.message || "Could not send feedback.";
+  }
+});
+
+loadStats();
+loadUpdates();
+</script>
+</body>
+</html>
